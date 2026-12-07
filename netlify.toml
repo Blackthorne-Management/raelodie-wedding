@@ -7,3 +7,10 @@
   [headers.values]
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
+
+# Short links: /stay shows the Travel page (address bar keeps /stay).
+# /rsvp already works on its own (Netlify serves rsvp.html there).
+[[redirects]]
+  from = "/stay"
+  to = "/travel.html"
+  status = 200
