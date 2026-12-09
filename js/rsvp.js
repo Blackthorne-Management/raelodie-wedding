@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }</p>
 
         <div class="event-card party-card">
-          <h3>Your party</h3>
+          <h3>Your Party</h3>
           <ul class="party-list">
             ${members.map((m) => `<li>${renderPartyMember(m)}</li>`).join('')}
           </ul>
@@ -191,7 +191,10 @@ document.addEventListener('DOMContentLoaded', () => {
     return `
       <div class="event-card" data-event-key="${key}">
         <h3>${escapeHtml(event.title)}</h3>
-        <p><strong>${escapeHtml(event.dateLabel)}</strong> &middot; ${escapeHtml(event.timeLabel)}<br>${escapeHtml(event.location)}</p>
+        <p><strong>${escapeHtml(event.dateLabel)}</strong>${event.timeLabel ? ` &middot; ${escapeHtml(event.timeLabel)}` : ''}<br>${event.mapUrl
+          ? `<a href="${escapeHtml(event.mapUrl)}" target="_blank" rel="noopener">${escapeHtml(event.location)}</a>`
+          : escapeHtml(event.location)}</p>
+        ${event.description ? `<p>${escapeHtml(event.description)}</p>` : ''}
         ${event.dressCode ? `<p><em>Dress code: ${escapeHtml(event.dressCode)}</em></p>` : ''}
         ${invited.map((m) => renderPersonRow(key, event, m)).join('')}
       </div>

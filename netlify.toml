@@ -8,9 +8,24 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
 
-# Short links: /stay shows the Travel page (address bar keeps /stay).
-# /rsvp already works on its own (Netlify serves rsvp.html there).
+# The Travel page is stay.html, so it lives at /stay (and /rsvp at rsvp.html).
+# Old addresses forward to the new ones. The Dream Team page was removed.
 [[redirects]]
-  from = "/stay"
-  to = "/travel.html"
-  status = 200
+  from = "/travel.html"
+  to = "/stay"
+  status = 301
+
+[[redirects]]
+  from = "/travel"
+  to = "/stay"
+  status = 301
+
+[[redirects]]
+  from = "/dream-team.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/dream-team"
+  to = "/"
+  status = 301

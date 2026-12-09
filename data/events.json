@@ -1,37 +1,44 @@
 {
   "ring-benediction": {
-    "title": "Ring Benediction",
-    "dateLabel": "TBD",
-    "timeLabel": "TBD",
-    "location": "TBD",
-    "dressCode": "TBD",
+    "title": "The Ring Benediction",
+    "dateLabel": "Saturday, March 13, 2027",
+    "timeLabel": "Morning",
+    "location": "Our Lady of Sorrows Catholic Church, 1006 Larch Ave, Takoma Park, MD 20912",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=1006+Larch+Ave,+Takoma+Park,+MD+20912",
+    "description": "One year in, we're making it official, this time in His house. Join us for the blessing of our marriage and rings, followed by a brunch reception. More details to follow.",
+    "dressCode": "Ladies in warm tans and browns; gentlemen in navy blazers with khaki or brown. This is a house of worship, so please dress modestly.",
     "public": false,
     "fields": []
   },
   "rehearsal-dinner": {
-    "title": "Rehearsal Dinner",
-    "dateLabel": "Thursday, May 6, 2027",
-    "timeLabel": "Evening, time TBD",
-    "location": "TBD",
-    "dressCode": "Dressy casual.",
+    "title": "The Rehearsal Dinner",
+    "dateLabel": "Wednesday, May 5, 2027",
+    "timeLabel": "",
+    "location": "The Grove Resort, Winter Garden, FL",
+    "description": "Four years ago, our paths first crossed. Celebrate the anniversary of the day we met with our closest family as the wedding weekend begins. This is an intimate, invitation-only evening for named guests, so please no plus-ones or little ones. More details to follow.",
+    "dressCode": "Resort Casual. Linen, floral sundresses, and soft, light colors.",
     "public": false,
-    "fields": ["mealChoice"]
+    "fields": [
+      "mealChoice"
+    ]
   },
   "disney-bachelorette": {
-    "title": "Disney Bachelorette",
-    "dateLabel": "TBD",
-    "timeLabel": "TBD",
-    "location": "Walt Disney World",
-    "dressCode": "Park-casual.",
+    "title": "Elodie's Bachelorette",
+    "dateLabel": "Thursday, May 6, 2027",
+    "timeLabel": "",
+    "location": "Meeting point: The Grove Resort, Winter Garden, FL",
+    "description": "One last magical day before \"I do.\" Join the bride-to-be for a day of Disney magic with the girls. More details to follow.",
+    "dressCode": "All White. Bride-tribe white, with comfy shoes you can walk the parks in.",
     "public": false,
     "fields": []
   },
   "bachelor-shenanigans": {
     "title": "Rael's Bachelor Shenanigans",
-    "dateLabel": "TBD",
-    "timeLabel": "TBD",
-    "location": "TBD",
-    "dressCode": "Casual.",
+    "dateLabel": "Thursday, May 6, 2027",
+    "timeLabel": "",
+    "location": "Meeting point: The Grove Resort, Winter Garden, FL",
+    "description": "One last hurrah before the big day. Join the groom for a night of celebration with the guys. More details to follow.",
+    "dressCode": "",
     "public": false,
     "fields": []
   },
@@ -51,7 +58,10 @@
     "location": "The Grove Resort, Winter Garden, FL",
     "dressCode": "Garden Formal. Coral, blush, peach, champagne, or white/ivory. No emerald, black/dark tones, or neons.",
     "public": true,
-    "fields": ["mealChoice", "kosherMeal"]
+    "fields": [
+      "mealChoice",
+      "kosherMeal"
+    ]
   },
   "kosher-brunch": {
     "title": "Kosher Brunch",

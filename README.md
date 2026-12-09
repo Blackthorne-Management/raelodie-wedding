@@ -6,9 +6,8 @@ Plain HTML/CSS/JS static site (no build step needed). Deploys straight to Netlif
 
 ```
 index.html            Home — hero, countdown, weekend schedule
-travel.html            Hotel booking, flights, rideshare, parking
+stay.html              Travel: hotel booking, flights, rideshare, parking (served at /stay)
 things-to-do.html      Activities, restaurants, family stuff, synagogues
-dream-team.html        Wedding party
 faq.html                Q&A
 gallery.html            "Our Journey in Pics": rotating slideshow + photo grid
 rsvp.html                Name lookup + per-event RSVP form (Supabase)
@@ -35,11 +34,9 @@ images/team/                 Drop wedding party photos here
 Search the site for `[TO ADD]`, `[TBD]`, `[XX]`, or the dashed orange "placeholder note" boxes. Known items:
 
 - **Ceremony/reception exact time** — update `WEDDING_DATETIME` in `js/main.js` (drives the countdown) and the `timeLabel` fields in `data/events.json`.
-- **Room block / group booking link and code** for The Grove Resort — call 407-734-0609 or email Sales@groveresortorlando.com.
 - **Parking rate per night** at The Grove.
-- **Wedding party names, roles, photos, and contact info** — `dream-team.html`.
 - **Real photos** for the homepage — currently placeholder tiles (the gallery page has real photos).
-- **Full weekend schedule** beyond Welcome Reception + Wedding Ceremony & Reception (rehearsal dinner, bachelor/bachelorette, ring benediction, kosher brunch times/locations) — update `data/events.json`.
+- **Event times** still open: Rehearsal Dinner, Bachelorette, Bachelor Shenanigans, Kosher Brunch — update `data/events.json`.
 
 ## Guest list & RSVP
 
@@ -66,7 +63,7 @@ Each RSVP calls the `rsvp-notify` Edge Function, which emails one summary per ho
 2. In Netlify: **Add new site → Import an existing project → GitHub**, pick the repo.
 3. Build command: leave blank. Publish directory: `.` (repo root).
 4. Deploy. (No Netlify Forms setup needed — RSVPs go to Supabase.)
-5. Point your domain (`www.rodezvous.com`) at the Netlify site under **Domain management**.
+5. Domain `rodezvous.com` is bought through Zola (GoDaddy DNS): A record `@` → `75.2.60.5`, CNAME `www` → `joyful-belekoy-9c4744.netlify.app`.
 
 ## Fonts & palette
 

@@ -73,6 +73,7 @@ For anything risky (RSVP flow, admin page, database), test first: on desk use th
 - Test RSVPs use `test@example.com` and must be deleted afterwards (delete those `rsvps` rows and reset that household's `email`, `notes`, `responded_at`, `notified_at`). Tests trigger a real alert email, so tell Rael it was a test.
 
 **Site content**
+- Short links: Travel is `stay.html` (lives at `/stay`), RSVP at `/rsvp`; site links use `/stay` and `/rsvp`. Old `/travel.html` and the removed Dream Team page forward via `netlify.toml`. The Dream Team page was removed on request: don't bring it back.
 - Placeholders are marked `[TO ADD]`, `[TBD]`, `[XX]` or dashed "placeholder note" boxes (see README). Site contact email: jpr5527@gmail.com.
 
 ## What a cloud session can't do (and what to do instead)
@@ -86,11 +87,11 @@ For anything risky (RSVP flow, admin page, database), test first: on desk use th
 | No Netlify CLI | Not needed: GitHub push = deploy. Netlify dashboard settings (domain, etc.) are Rael's to change |
 | Supabase connector may not be connected | If it isn't, don't guess: tell Rael which database or function change is needed and wait for a desk session |
 
-## Open items (as of 2026-10-02)
+## Open items (as of 2026-12-08)
 
 - Guests with "NEED" as last name (Emma, Giovani, Lisset, Luis, Paulo, Emilia): searchable by first name only until last names arrive. "Emma" has 6 plus-ones, "Paulo & Emilia" 5: confirm.
 - Possible typos: "Junior Barons" vs "Florette Baron"; two "Alexa Gratia" in one household.
-- Ring Benediction, Disney Bachelorette, Bachelor Shenanigans details are "TBD" in `data/events.json`.
+- Times still open for Rehearsal Dinner, Bachelorette, Bachelor Shenanigans, Kosher Brunch (`data/events.json`). Parking rate `$[XX]` on the Travel page.
 - Photographer credit for the engagement shoot (file was "©-inesaramburo-15") and optional photo captions: waiting on Rael.
-- Custom domain `www.rodezvous.com` not yet connected (Netlify dashboard, Rael's account).
+- Domain `rodezvous.com` (bought via Zola, GoDaddy DNS) is connected: A `@` → 75.2.60.5, CNAME `www` → joyful-belekoy-9c4744.netlify.app. HTTPS certificate was still pending on 2026-12-08: confirm it's live.
 - Homepage photos are still placeholder tiles.
