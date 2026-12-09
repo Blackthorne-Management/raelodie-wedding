@@ -11,7 +11,7 @@ Rael is the site owner, not a developer. Talk in plain language: no jargon unles
 | What | Where |
 |---|---|
 | Code (source of truth) | GitHub `Blackthorne-Management/raelodie-wedding`, branch `main` |
-| Live site | Netlify site `joyful-belekoy-9c4744` (team Blackthorne-Management) → https://joyful-belekoy-9c4744.netlify.app |
+| Live site | https://rodezvous.com (Netlify site `joyful-belekoy-9c4744`, team Blackthorne-Management; also at https://joyful-belekoy-9c4744.netlify.app) |
 | How it deploys | **Netlify auto-deploys every push to `main`** (~1 min). No build step: plain HTML/CSS/JS, publish dir = repo root (`netlify.toml`). **Never run `netlify deploy` or deploy from any CLI.** |
 | Database, auth, email function | Supabase org "Blackthorne-Management's Org", project "Blackthorne-Management's Project", ref `mawdkpwegsjmdqoagevi` (free plan, 2-project limit: don't create new projects). **Shared project**, see below. |
 | Email alerts | Supabase Edge Function `rsvp-notify` (source: `supabase/functions/rsvp-notify/index.ts`) sends via Resend. Secrets `RESEND_API_KEY` and `NOTIFY_EMAIL` live only in Supabase → Edge Functions → Secrets. |
@@ -93,5 +93,5 @@ For anything risky (RSVP flow, admin page, database), test first: on desk use th
 - Possible typos: "Junior Barons" vs "Florette Baron"; two "Alexa Gratia" in one household.
 - Times still open for Rehearsal Dinner, Bachelorette, Bachelor Shenanigans, Kosher Brunch (`data/events.json`). Parking rate `$[XX]` on the Travel page.
 - Photographer credit for the engagement shoot (file was "©-inesaramburo-15") and optional photo captions: waiting on Rael.
-- Domain `rodezvous.com` (bought via Zola, GoDaddy DNS) is connected: A `@` → 75.2.60.5, CNAME `www` → joyful-belekoy-9c4744.netlify.app. HTTPS certificate was still pending on 2026-12-08: confirm it's live.
+- Domain `rodezvous.com` (bought via Zola, GoDaddy DNS) is connected: A `@` → 75.2.60.5, CNAME `www` → joyful-belekoy-9c4744.netlify.app. HTTPS live since 2026-12-08.
 - Homepage photos are still placeholder tiles.
