@@ -66,6 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.querySelector('[data-refresh]').addEventListener('click', loadDashboard);
   document.querySelector('[data-download-csv]').addEventListener('click', downloadCsv);
+  document.querySelector('[data-download-emails]').addEventListener('click', downloadEmails);
+  document.querySelector('[data-copy-emails]').addEventListener('click', copyEmails);
   eventFilter.addEventListener('change', render);
 
   function showLogin() {
@@ -170,13 +172,59 @@ document.addEventListener('DOMContentLoaded', () => {
       r.notes || '',
       r.updated_at || '',
     ]);
-    const csv = [header, ...lines]
-      .map((cols) => cols.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
-      .join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    saveCsv([header, ...lines], `rsvps${eventFilter.value ? `-${eventFilter.value}` : ''}.csv`);
+  }
+
+  // One row per email address guests typed in (follows the event filter),
+  // ready to import into Gmail, Mailchimp, etc.
+  function emailList() {
+    const seen = new Map();
+    visibleRows().forEach((r) => {
+      const email = (r.email || '').trim();
+      if (!email) return;
+      const k = email.toLowerCase();
+      if (!seen.has(k)) seen.set(k, { email, household: r.household, attending: false });
+      if (r.response === 'yes') seen.get(k).attending = true;
+    });
+    return [...seen.values()].sort((a, b) => a.household.localeCompare(b.household));
+  }
+
+  function showNote(msg) {
+    statusBox.innerHTML = `<p class="rsvp-status ok">${escapeHtml(msg)}</p>`;
+  }
+
+  function downloadEmails() {
+    const list = emailList();
+    if (!list.length) { showNote('No email addresses yet.'); return; }
+    saveCsv(
+      [['Email', 'Household', 'Attending anything'],
+        ...list.map((e) => [e.email, e.household, e.attending ? 'Yes' : 'No'])],
+      `emails${eventFilter.value ? `-${eventFilter.value}` : ''}.csv`
+    );
+  }
+
+  function copyEmails() {
+    const list = emailList();
+    if (!list.length) { showNote('No email addresses yet.'); return; }
+    const text = list.map((e) => e.email).join(', ');
+    const n = list.length;
+    navigator.clipboard.writeText(text)
+      .then(() => showNote(`Copied ${n} email address${n === 1 ? '' : 'es'}. Paste them into the BCC line.`))
+      .catch(() => window.prompt('Copy these email addresses:', text));
+  }
+
+  function saveCsv(table, filename) {
+    // A cell starting with = + - @ could run as a spreadsheet formula, so quote it.
+    const cell = (c) => {
+      let s = String(c);
+      if (/^[=+\-@]/.test(s)) s = `'${s}`;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const csv = table.map((cols) => cols.map(cell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `rsvps${eventFilter.value ? `-${eventFilter.value}` : ''}.csv`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
   }
