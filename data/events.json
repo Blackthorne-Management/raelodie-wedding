@@ -18,9 +18,7 @@
     "description": "Four years ago, our paths first crossed. Celebrate the anniversary of the day we met with our closest family as the wedding weekend begins. This is an intimate, invitation-only evening for named guests, so please no plus-ones or little ones. More details to follow.",
     "dressCode": "Resort Casual. Linen, floral sundresses, and soft, light colors.",
     "public": false,
-    "fields": [
-      "mealChoice"
-    ]
+    "fields": []
   },
   "disney-bachelorette": {
     "title": "Elodie's Bachelorette",
@@ -59,8 +57,7 @@
     "dressCode": "Garden Formal. Coral, blush, peach, champagne, or white/ivory. No emerald, black/dark tones, or neons.",
     "public": true,
     "fields": [
-      "mealChoice",
-      "kosherMeal"
+      "mealChoice"
     ]
   },
   "kosher-brunch": {

@@ -4,15 +4,50 @@
 // invited to. The public key can only call search_guests / get_household / submit_rsvp;
 // the tables themselves are not readable from the site.
 // Event definitions live in data/events.json (display order, details, and which
-// per-person fields to ask for: "mealChoice", "kosherMeal").
+// per-person fields to ask for: "mealChoice" = pick an entrée, plus a salad unless it's
+// the kids' meal).
 
 const MEAL_OPTIONS = [
-  ['chicken', 'Herb Chicken'],
-  ['fish', 'Citrus Fish'],
-  ['beef', 'Braised Beef'],
-  ['vegetarian', 'Garden Vegetarian'],
-  ['vegan', 'Vegan'],
-  ['kids', "Kids' meal"],
+  {
+    value: 'filet',
+    title: 'Filet Mignon',
+    desc: 'Herb-marinated center cut filet mignon with truffle and leek reduction, herb-roasted fingerling potatoes, and red wine caramelized onions.',
+  },
+  {
+    value: 'salmon',
+    title: 'Pan-Seared Salmon',
+    desc: 'With heirloom tomato and shallot confit, and ginger & lemon zest-infused jasmine rice with sesame and fresh herbs.',
+  },
+  {
+    value: 'duck',
+    title: 'Duck Leg Confit',
+    desc: 'With berries and lavender glaze, and creamy ricotta & goat cheese polenta with fresh herbs.',
+  },
+  {
+    value: 'kosher',
+    title: 'Kosher Meal',
+    badge: ['Coming soon', 'soon'],
+    desc: "Kosher entrée choices are coming soon. Pick this and we'll follow up with the options.",
+  },
+  {
+    value: 'kids',
+    title: "Kids' Meal",
+    badge: ['For 12 & Under', 'kids'],
+    desc: 'Buttered pasta, grilled chicken, seasonal vegetables, and a fruit cup.',
+  },
+];
+
+const SALAD_OPTIONS = [
+  {
+    value: 'garden',
+    title: 'Garden Greens Salad',
+    desc: 'Cucumbers, cherry tomatoes, red onions, marinated feta, arugula, carrots, and buttermilk and boursin dressing.',
+  },
+  {
+    value: 'watermelon',
+    title: 'Compressed Watermelon Salad',
+    desc: 'Served with cilantro vinaigrette and marinated feta.',
+  },
 ];
 
 function rpc(fn, args) {
@@ -208,18 +243,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (fields.includes('mealChoice')) {
       extras += `
-        <div class="field">
-          <label for="meal__${id}">Meal choice</label>
-          <select id="meal__${id}" name="meal__${id}" data-meal>
-            <option value="">Select one</option>
-            ${MEAL_OPTIONS.map(([v, label]) => `<option value="${v}">${label}</option>`).join('')}
-          </select>
-        </div>`;
-    }
-    if (fields.includes('kosherMeal')) {
-      extras += `
-        <div class="field">
-          <label class="check"><input type="checkbox" name="kosher__${id}" value="yes"> Needs a kosher meal</label>
+        <div class="meal-course">
+          <div class="meal-course-head"><h4>Entrée</h4><span>Pick one</span></div>
+          <div class="meal-choices">
+            ${MEAL_OPTIONS.map((o) => renderChoice(`meal__${id}`, o)).join('')}
+          </div>
+        </div>
+        <div class="meal-course" data-salads>
+          <div class="meal-course-head"><h4>Salad</h4><span>Pick one</span></div>
+          <div class="meal-choices">
+            ${SALAD_OPTIONS.map((o) => renderChoice(`salad__${id}`, o)).join('')}
+          </div>
+          <p class="meal-hint" data-salad-hint></p>
         </div>`;
     }
 
@@ -237,7 +272,31 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  function renderChoice(name, o) {
+    return `
+      <label class="meal-choice">
+        <input type="radio" name="${name}" value="${o.value}">
+        <span class="meal-box"><span class="meal-check" aria-hidden="true"></span>
+          ${o.badge ? `<span class="meal-badge meal-badge-${o.badge[1]}">${escapeHtml(o.badge[0])}</span>` : ''}
+          <span class="meal-title">${escapeHtml(o.title)}</span>
+          ${o.desc ? `<span class="meal-desc">${escapeHtml(o.desc)}</span>` : ''}
+        </span>
+      </label>`;
+  }
+
   function wireForm(form) {
+    // The kids' meal comes as is, so its salad question steps aside.
+    form.querySelectorAll('input[name^="meal__"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const extras = radio.closest('[data-attending-only]');
+        const salads = extras.querySelector('[data-salads]');
+        const kids = radio.value === 'kids';
+        salads.classList.toggle('is-off', kids);
+        salads.querySelectorAll('input').forEach((s) => { s.disabled = kids; if (kids) s.checked = false; });
+        salads.querySelector('[data-salad-hint]').textContent = kids ? "No salad needed: the kids' meal comes as is." : '';
+      });
+    });
+
     // Per-person meal/kosher fields only appear once that person says yes.
     form.querySelectorAll('input[name^="att__"]').forEach((radio) => {
       radio.addEventListener('change', () => {
@@ -284,8 +343,10 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
           }
           const attending = answer === 'yes';
-          const meal = attending && fields.includes('mealChoice') ? formData.get(`meal__${id}`) || '' : '';
-          if (attending && fields.includes('mealChoice') && !meal) {
+          const asksMeal = attending && fields.includes('mealChoice');
+          const meal = asksMeal ? formData.get(`meal__${id}`) || '' : '';
+          const salad = asksMeal && meal !== 'kids' ? formData.get(`salad__${id}`) || '' : '';
+          if (asksMeal && (!meal || (meal !== 'kids' && !salad))) {
             row.classList.add('missing');
             problems.push('meal');
           }
@@ -293,9 +354,10 @@ document.addEventListener('DOMContentLoaded', () => {
             guest_id: m.guest_id,
             event_key: key,
             attending,
-            meal_choice: meal && meal !== 'kids' ? meal : null,
-            kids_meal: attending && fields.includes('mealChoice') ? meal === 'kids' : null,
-            kosher_meal: attending && fields.includes('kosherMeal') ? formData.get(`kosher__${id}`) === 'yes' : null,
+            meal_choice: meal || null,
+            salad_choice: salad || null,
+            kids_meal: asksMeal ? meal === 'kids' : null,
+            kosher_meal: asksMeal ? meal === 'kosher' : null,
             plus_one_name: m.is_plus_one ? (formData.get(`plusName__${m.guest_id}`) || '').trim() || null : null,
           });
         });
@@ -307,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (problems.length) {
       const msgs = [];
       if (problems.includes('everyone')) msgs.push('let us know yes or no for everyone at each event');
-      if (problems.includes('meal')) msgs.push('pick a meal for everyone attending');
+      if (problems.includes('meal')) msgs.push('pick an entrée and salad for everyone attending');
       if (problems.includes('email')) msgs.push('add a valid email');
       resultBox.innerHTML = `<p class="rsvp-status err">Almost there! Please ${msgs.join(', and ')}.</p>`;
       const first = form.querySelector('.missing');

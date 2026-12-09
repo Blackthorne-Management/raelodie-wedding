@@ -13,11 +13,22 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const MEAL_LABELS: Record<string, string> = {
+  filet: 'Filet Mignon',
+  salmon: 'Pan-Seared Salmon',
+  duck: 'Duck Leg Confit',
+  kosher: 'Kosher Meal',
+  kids: "Kids' Meal",
+  // Older menu, kept so earlier answers still read properly.
   chicken: 'Herb Chicken',
   fish: 'Citrus Fish',
   beef: 'Braised Beef',
   vegetarian: 'Garden Vegetarian',
   vegan: 'Vegan',
+};
+
+const SALAD_LABELS: Record<string, string> = {
+  garden: 'Garden Greens Salad',
+  watermelon: 'Compressed Watermelon Salad',
 };
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -29,7 +40,7 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 async function loadEvents(): Promise<[string, string][]> {
-  const site = Deno.env.get('SITE_URL') ?? 'https://joyful-belekoy-9c4744.netlify.app';
+  const site = Deno.env.get('SITE_URL') ?? 'https://rodezvous.com';
   try {
     const events = await (await fetch(`${site}/data/events.json`)).json();
     return Object.entries(events).map(([k, v]) => [k, (v as { title: string }).title]);
@@ -71,7 +82,7 @@ Deno.serve(async (req) => {
 
   const { data: guests } = await db
     .from('guests')
-    .select('id, name, is_plus_one, sort_order, rsvps(event_key, attending, meal_choice, kosher_meal, kids_meal, plus_one_name)')
+    .select('id, name, is_plus_one, sort_order, rsvps(event_key, attending, meal_choice, salad_choice, kosher_meal, kids_meal, plus_one_name)')
     .eq('household_id', household_id)
     .order('sort_order');
 
@@ -85,8 +96,9 @@ Deno.serve(async (req) => {
             const who = g.is_plus_one ? (r.plus_one_name ? `${r.plus_one_name} (guest)` : 'Guest') : g.name;
             const details = [
               r.meal_choice && (MEAL_LABELS[r.meal_choice] ?? r.meal_choice),
-              r.kids_meal && "Kids' meal",
-              r.kosher_meal && 'Kosher',
+              r.salad_choice && (SALAD_LABELS[r.salad_choice] ?? r.salad_choice),
+              !r.meal_choice && r.kids_meal && "Kids' Meal",
+              r.kosher_meal && r.meal_choice !== 'kosher' && 'Kosher',
             ].filter(Boolean) as string[];
             return `<li>${escapeHtml(who)}: <strong>${r.attending ? 'Yes' : 'No'}</strong>${
               details.length ? ` <span style="color:#5b473d">(${details.map(escapeHtml).join(', ')})</span>` : ''

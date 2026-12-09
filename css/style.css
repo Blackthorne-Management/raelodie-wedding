@@ -628,6 +628,30 @@ section { padding: 72px 0; }
 .person-extras { padding-left: 14px; border-left: 3px solid var(--beige); }
 .person-row.missing .person-name::after { content: ' ← please answer'; color: var(--fiesta); font-weight: 600; font-size: 0.86rem; }
 
+/* Meal picker: selectable boxes (entrée + salad). */
+.meal-course { margin: 6px 0 16px; }
+.meal-course-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.meal-course-head h4 { font-family: var(--font-script); font-weight: 400; font-size: 1.6rem; color: var(--plum); margin: 0; }
+.meal-course-head span { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); }
+.meal-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.meal-choice { position: relative; display: block; cursor: pointer; }
+.meal-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.meal-box { display: block; position: relative; height: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 14px 12px; transition: border-color .15s, background .15s, transform .15s; }
+.meal-choice:hover .meal-box { border-color: var(--beige); transform: translateY(-1px); }
+.meal-choice input:focus-visible + .meal-box { outline: 3px solid rgba(124, 32, 72, 0.3); outline-offset: 2px; }
+.meal-choice input:checked + .meal-box { border: 2px solid var(--beetroot); background: #fdf0f2; }
+.meal-title { display: block; font-weight: 700; color: var(--beetroot); padding-right: 28px; margin-bottom: 4px; }
+.meal-desc { display: block; font-size: 0.84rem; line-height: 1.5; color: var(--ink-soft); }
+.meal-check { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--beige); background: #fff; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; }
+.meal-choice input:checked + .meal-box .meal-check { background: var(--beetroot); border-color: var(--beetroot); }
+.meal-choice input:checked + .meal-box .meal-check::after { content: '\2713'; }
+.meal-badge { display: inline-block; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; }
+.meal-badge-soon { background: rgba(136, 176, 75, 0.2); color: var(--fern); }
+.meal-badge-kids { background: rgba(255, 111, 97, 0.16); color: #a3362b; }
+.meal-course.is-off .meal-choices { opacity: 0.45; pointer-events: none; }
+.meal-hint { font-size: 0.82rem; color: var(--ink-soft); margin: 6px 0 0; }
+.meal-hint:empty { display: none; }
+
 .rsvp-status {
   padding: 14px 18px;
   border-radius: 12px;

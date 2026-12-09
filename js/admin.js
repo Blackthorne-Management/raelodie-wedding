@@ -8,12 +8,32 @@ const ADMIN_ACCOUNTS = {
 };
 
 const MEAL_LABELS = {
+  filet: 'Filet Mignon',
+  salmon: 'Pan-Seared Salmon',
+  duck: 'Duck Leg Confit',
+  kosher: 'Kosher Meal',
+  kids: "Kids' Meal",
+  // Older menu, kept so earlier answers still read properly.
   chicken: 'Herb Chicken',
   fish: 'Citrus Fish',
   beef: 'Braised Beef',
   vegetarian: 'Garden Vegetarian',
   vegan: 'Vegan',
 };
+
+const SALAD_LABELS = {
+  garden: 'Garden Greens Salad',
+  watermelon: 'Compressed Watermelon Salad',
+};
+
+function mealLabel(r) {
+  const meal = r.meal_choice ? MEAL_LABELS[r.meal_choice] || r.meal_choice : r.kids_meal ? "Kids' Meal" : '';
+  return r.kosher_meal && r.meal_choice !== 'kosher' && meal ? `${meal} (kosher)` : meal;
+}
+
+function saladLabel(r) {
+  return r.salad_choice ? SALAD_LABELS[r.salad_choice] || r.salad_choice : '';
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -124,19 +144,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const evRows = rows.filter((r) => r.event_key === k);
         const count = (resp) => evRows.filter((r) => r.response === resp).length;
         const yes = evRows.filter((r) => r.response === 'yes');
-        const meals = {};
-        yes.forEach((r) => { if (r.meal_choice) meals[r.meal_choice] = (meals[r.meal_choice] || 0) + 1; });
-        const extras = [
-          ...Object.entries(meals).map(([m, n]) => `${escapeHtml(MEAL_LABELS[m] || m)}: ${n}`),
-          yes.some((r) => r.kosher_meal) ? `Kosher: ${yes.filter((r) => r.kosher_meal).length}` : '',
-          yes.some((r) => r.kids_meal) ? `Kids' meals: ${yes.filter((r) => r.kids_meal).length}` : '',
-        ].filter(Boolean);
+        const tally = (label) => {
+          const t = {};
+          yes.forEach((r) => { const l = label(r); if (l) t[l] = (t[l] || 0) + 1; });
+          return Object.entries(t).map(([l, n]) => `${escapeHtml(l)}: ${n}`);
+        };
+        const meals = tally(mealLabel);
+        const salads = tally(saladLabel);
         return `
           <div class="admin-total card">
             <h3>${escapeHtml(eventTitle(k))}</h3>
             <p><strong>${count('yes')}</strong> yes &middot; <strong>${count('no')}</strong> no &middot;
                <strong>${count('no response')}</strong> waiting</p>
-            ${extras.length ? `<p class="admin-extras">${extras.join(' &middot; ')}</p>` : ''}
+            ${meals.length ? `<p class="admin-extras">${meals.join(' &middot; ')}</p>` : ''}
+            ${salads.length ? `<p class="admin-extras">${salads.join(' &middot; ')}</p>` : ''}
           </div>`;
       })
       .join('');
@@ -149,8 +170,8 @@ document.addEventListener('DOMContentLoaded', () => {
               <td>${escapeHtml(r.name)}</td>
               <td>${escapeHtml(eventTitle(r.event_key))}</td>
               <td>${escapeHtml(r.response)}</td>
-              <td>${r.kids_meal ? "Kids' meal" : escapeHtml(MEAL_LABELS[r.meal_choice] || r.meal_choice || '')}</td>
-              <td>${r.kosher_meal ? 'Yes' : ''}</td>
+              <td>${escapeHtml(mealLabel(r))}</td>
+              <td>${escapeHtml(saladLabel(r))}</td>
               <td>${escapeHtml(r.email || '')}</td>
               <td>${escapeHtml(r.notes || '')}</td>
               <td>${r.updated_at ? new Date(r.updated_at).toLocaleDateString() : ''}</td>
@@ -160,14 +181,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function downloadCsv() {
-    const header = ['Household', 'Guest', 'Event', 'Response', 'Meal', 'Kosher', 'Email', 'Notes', 'Updated'];
+    const header = ['Household', 'Guest', 'Event', 'Response', 'Entrée', 'Salad', 'Email', 'Notes', 'Updated'];
     const lines = visibleRows().map((r) => [
       r.household,
       r.name,
       eventTitle(r.event_key),
       r.response,
-      r.kids_meal ? "Kids' meal" : MEAL_LABELS[r.meal_choice] || r.meal_choice || '',
-      r.kosher_meal ? 'Yes' : '',
+      mealLabel(r),
+      saladLabel(r),
       r.email || '',
       r.notes || '',
       r.updated_at || '',
